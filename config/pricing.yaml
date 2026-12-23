@@ -1,0 +1,6 @@
+# Chargeback rate per 1K tokens. Local models still produce a cost per team.
+currency: USD
+per_1k_tokens:
+  qwen2.5:3b:   0.0020
+  qwen2.5:1.5b: 0.0010
+  # qwen2.5:0.5b: TODO - set before Day 3 (fallback target)

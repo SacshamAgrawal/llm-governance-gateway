@@ -24,7 +24,11 @@ check_models() {
   done
 }
 
-echo "models on ollama-primary:";   check_models ollama-primary   $PRIMARY_MODELS
-echo "models on ollama-secondary:"; check_models ollama-secondary $SECONDARY_MODELS
+if [ "${SKIP_MODELS:-0}" = "1" ]; then
+  echo "models: skipped (SKIP_MODELS=1)"
+else
+  echo "models on ollama-primary:";   check_models ollama-primary   $PRIMARY_MODELS
+  echo "models on ollama-secondary:"; check_models ollama-secondary $SECONDARY_MODELS
+fi
 
 [ "$fail" -eq 0 ] && echo "OK: Day 1 stack healthy" || { echo "NOT READY"; exit 1; }

@@ -1,0 +1,9 @@
+{
+  "uid": "sentinel",
+  "title": "Sentinel",
+  "description": "Day 8: tokens and cost by team, budget left, p95 latency by model, guardrail actions, fallbacks, errors by status",
+  "schemaVersion": 41,
+  "time": { "from": "now-15m", "to": "now" },
+  "refresh": "5s",
+  "panels": []
+}

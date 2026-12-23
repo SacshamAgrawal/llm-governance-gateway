@@ -1,0 +1,3 @@
+-- settle.lua  KEYS[1]=budget:<team>:<yyyymmdd>
+-- ARGV[1]=tokens reserved  ARGV[2]=tokens actually used
+-- Refunds the unused part of a reservation. Returns the new usage. (Day 4)

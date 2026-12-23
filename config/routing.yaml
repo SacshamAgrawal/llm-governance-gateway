@@ -1,0 +1,13 @@
+# Model routing: aliases callers use, mapped to ordered targets.
+# Fallback moves to the next target only before the first token (ADR 0004).
+
+providers:
+  primary:   { base_url: http://ollama-primary:11434/v1 }
+  secondary: { base_url: http://ollama-secondary:11434/v1 }
+
+aliases:
+  fast:  [primary/qwen2.5:1.5b, secondary/qwen2.5:0.5b]
+  smart: [primary/qwen2.5:3b,   secondary/qwen2.5:0.5b]
+  auto:  { below_tokens: 500, use: fast, else: smart }
+
+timeouts: { first_token_s: 30, total_s: 120 }

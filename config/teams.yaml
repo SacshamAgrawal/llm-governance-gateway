@@ -1,0 +1,13 @@
+# Teams, their limits and API keys. Only key hashes are stored here;
+# `make keys team=<name>` (Day 3) prints the plain key once and appends its hash.
+# Limits below are example values for the demo.
+
+teams:
+  payments:
+    daily_tokens: 200000
+    requests_per_minute: 60
+    keys: []
+  support:
+    daily_tokens: 200000
+    requests_per_minute: 60
+    keys: []

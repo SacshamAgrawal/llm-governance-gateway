@@ -77,7 +77,7 @@ Recorded as ADRs in [`adr/`](adr/):
 │   │   ├── budget/           #   limiter + lua/{reserve,settle,ratelimit}.lua
 │   │   ├── routing/          #   alias resolver, fallback executor
 │   │   ├── providers/        #   OpenAI-compatible client adapter
-│   │   ├── guardrails/       #   secrets/, pii/, policy.py, replacer.py
+│   │   ├── guardrails/       #   findings.py, secrets/, pii/, policy.py, replacer.py
 │   │   └── telemetry/        #   metrics, tracing setup
 │   └── tests/
 │       ├── unit/             #   no I/O

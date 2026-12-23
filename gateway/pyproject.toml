@@ -1,0 +1,49 @@
+[project]
+name = "sentinel-gateway"
+version = "0.1.0"
+description = "OpenAI-compatible LLM gateway with budgets, guardrails, routing and telemetry"
+readme = "../README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi>=0.168.4",
+    "uvicorn[standard]>=0.58.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "httpx2>=2.18.1",
+    "pyyaml>=6.0.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+    "mypy>=2.5.0",
+    "types-pyyaml",
+]
+
+[tool.uv]
+package = false   # run from src/ via PYTHONPATH; no __init__.py (namespace package)
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "SIM", "RUF"]
+ignore = ["S101"]   # assert is fine in tests
+
+[tool.mypy]
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
+namespace_packages = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib -ra"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: needs the Compose stack running"]

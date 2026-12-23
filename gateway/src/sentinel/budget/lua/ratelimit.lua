@@ -1,0 +1,3 @@
+-- ratelimit.lua  KEYS[1]=rpm:<key_id>
+-- ARGV[1]=limit per minute  ARGV[2]=now (ms)  ARGV[3]=request id
+-- Sliding window over a sorted set. Returns {allowed, retry_after_ms}. (Day 4)
