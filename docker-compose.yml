@@ -1,0 +1,97 @@
+# Sentinel - local stack (Day 1: state, guardrail engine, model servers).
+# Image tags are pinned; never use :latest. Only the gateway (8080) and
+# Grafana (3000) will publish host ports once they are added.
+
+name: sentinel
+
+x-defaults: &defaults
+  restart: unless-stopped
+  networks: [sentinel]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+x-ollama: &ollama
+  <<: *defaults
+  image: ollama/ollama:0.40.25
+  # environment is set per service (a YAML merge would replace it, not extend it)
+  healthcheck:
+    test: ["CMD", "ollama", "list"]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+    start_period: 20s
+
+services:
+  redis:
+    <<: *defaults
+    image: redis:8.12.2-alpine
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - noeviction        # never silently drop budget counters
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits: { memory: "${REDIS_MEM_LIMIT:-256m}" }
+
+  presidio-analyzer:
+    <<: *defaults
+    image: mcr.microsoft.com/presidio-analyzer:2.2.362
+    environment:
+      PORT: "3000"
+    healthcheck:
+      # The image has Python but no curl.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s   # spaCy model load
+    deploy:
+      resources:
+        limits: { memory: "${PRESIDIO_MEM_LIMIT:-1536m}" }
+
+  ollama-primary:
+    <<: *ollama
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:--1}   # keep models warm for the demo
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
+      OLLAMA_MAX_LOADED_MODELS: "2"   # fast + smart resident together
+    volumes:
+      - ollama-primary:/root/.ollama
+    deploy:
+      resources:
+        limits: { memory: "${OLLAMA_PRIMARY_MEM_LIMIT:-5g}" }
+
+  ollama-secondary:
+    <<: *ollama
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:--1}
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - ollama-secondary:/root/.ollama
+    deploy:
+      resources:
+        limits: { memory: "${OLLAMA_SECONDARY_MEM_LIMIT:-1536m}" }
+
+networks:
+  sentinel:
+    name: sentinel
+
+volumes:
+  redis-data:
+  ollama-primary:
+  ollama-secondary:
